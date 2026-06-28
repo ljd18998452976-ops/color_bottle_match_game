@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>趣味饮料瓶｜颜色配对大挑战</title>
+<style>
+  :root{
+    --bg1:#fff6d8;
+    --bg2:#ffedf3;
+    --wood1:#b97938;
+    --wood2:#d99a55;
+    --wood3:#8c552b;
+    --ink:#4a2b18;
+    --cream:#fff6d8;
+    --shadow:rgba(92,50,19,.25);
+    --slotScale:1;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    overflow-x:hidden;
+    font-family:"Arial Rounded MT Bold","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 15% 12%, rgba(255,196,84,.45), transparent 28%),
+      radial-gradient(circle at 90% 0%, rgba(128,220,255,.45), transparent 25%),
+      radial-gradient(circle at 78% 72%, rgba(255,112,174,.28), transparent 28%),
+      linear-gradient(135deg,var(--bg1),var(--bg2));
+  }
+  .app{
+    width:min(1440px,96vw);
+    margin:0 auto;
+    padding:18px 0 24px;
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:12px;
+  }
+  .title-wrap{display:flex;align-items:center;gap:12px;min-width:300px;}
+  .logo{
+    width:58px;height:58px;border-radius:18px;
+    display:grid;place-items:center;
+    background:linear-gradient(145deg,#ffcf44,#ff7b54);
+    box-shadow:0 8px 0 #8a4e19,0 12px 22px var(--shadow);
+    transform:rotate(-4deg);
+    font-size:32px;
+  }
+  h1{margin:0;font-size:clamp(28px,4vw,54px);line-height:1.03;color:#ffbd2e;text-shadow:4px 4px 0 #6b3d1b,7px 7px 0 rgba(255,255,255,.95);letter-spacing:1px;}
+  .subtitle{margin:4px 0 0;font-size:clamp(14px,1.5vw,20px);font-weight:900;color:#7a431d;}
+  .controls{
+    flex:1;
+    display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  button,.selectbox,.toggle-btn{
+    border:0;border-radius:14px;padding:11px 14px;
+    font-weight:900;font-size:15px;cursor:pointer;color:#4d2d13;
+    background:linear-gradient(#fff,#ffe7b0);
+    box-shadow:0 5px 0 #b98038,0 8px 16px rgba(0,0,0,.12);
+    transition:.15s transform,.15s box-shadow,.15s filter;
+  }
+  button:hover,.toggle-btn:hover{filter:brightness(1.04);transform:translateY(-1px);}
+  button:active,.toggle-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b98038,0 3px 8px rgba(0,0,0,.12);}
+  .selectbox{appearance:none;padding-right:28px;background:linear-gradient(#fff,#ffe7b0);}
+  .score-card{
+    display:flex;align-items:center;gap:8px;
+    border-radius:18px;padding:10px 16px;
+    background:rgba(255,255,255,.75);border:3px solid rgba(255,188,68,.8);
+    box-shadow:0 8px 20px rgba(99,53,14,.13);
+    font-size:18px;font-weight:1000;
+  }
+  .score-num{font-size:28px;color:#ff6b40;min-width:36px;text-align:center;}
+  .stage{
+    position:relative;
+    min-height:610px;
+    border-radius:32px;
+    padding:28px 22px 24px;
+    overflow:hidden;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,.22)),
+      repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 12px,transparent 12px 26px);
+    border:5px solid rgba(255,255,255,.72);
+    box-shadow:0 18px 38px rgba(112,58,22,.22);
+  }
+  .floating-lights span{
+    position:absolute;width:16px;height:16px;border-radius:50%;opacity:.55;filter:blur(.2px);
+    animation:floaty 5s ease-in-out infinite;
+  }
+  .floating-lights span:nth-child(1){left:7%;top:14%;background:#ff5da7;animation-delay:.1s;}
+  .floating-lights span:nth-child(2){left:88%;top:16%;background:#3fc7ff;animation-delay:.9s;}
+  .floating-lights span:nth-child(3){left:77%;top:42%;background:#80e64b;animation-delay:1.7s;}
+  .floating-lights span:nth-child(4){left:18%;top:55%;background:#ffe04d;animation-delay:2.2s;}
+  @keyframes floaty{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.3)}}
+  .shelf-title{
+    width:max-content;max-width:100%;margin:0 auto 12px;padding:8px 22px;border-radius:18px;
+    background:#fff7d6;border:4px solid #8a4e19;box-shadow:0 6px 0 #c58236;
+    font-size:22px;font-weight:1000;text-align:center;
+  }
+  .shelf-wrap{
+    position:relative;
+    width:min(1180px,100%);
+    margin:0 auto 18px;
+    padding:22px 24px 30px;
+    border-radius:18px;
+    background:
+      linear-gradient(90deg,rgba(106,62,29,.18),transparent 8%,transparent 92%,rgba(106,62,29,.18)),
+      repeating-linear-gradient(90deg,var(--wood1) 0 58px,var(--wood2) 58px 104px,var(--wood1) 104px 154px);
+    box-shadow:0 14px 0 var(--wood3),0 24px 34px rgba(90,45,18,.33),inset 0 5px 0 rgba(255,236,170,.65);
+    border:6px solid #8f5728;
+  }
+  .shelf-grid{
+    display:grid;
+    grid-template-columns:repeat(var(--cols), minmax(82px,1fr));
+    gap:13px;
+    perspective:900px;
+  }
+  .slot{
+    position:relative;
+    height:178px;
+    border-radius:12px 12px 17px 17px;
+    background:linear-gradient(180deg,#f7d28a,#d49a54 52%,#a7652e);
+    border:5px solid #825026;
+    box-shadow:inset 0 0 0 5px rgba(255,242,177,.45),inset 0 -18px 20px rgba(89,49,21,.25),0 7px 0 rgba(100,58,26,.8);
+    overflow:hidden;
+    transform:scale(var(--slotScale));
+    transform-origin:center bottom;
+  }
+  .slot:before{
+    content:"";position:absolute;inset:7px 8px 11px;border-radius:10px;
+    background:linear-gradient(180deg,rgba(83,45,19,.2),rgba(255,239,180,.14));
+    pointer-events:none;z-index:1;
+  }
+  .slot .cell-number{
+    position:absolute;right:7px;top:6px;z-index:8;
+    width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(255,249,219,.92);border:3px solid #7b451f;font-size:13px;font-weight:1000;
+  }
+  .slot .target-bottle{
+    position:absolute;left:50%;bottom:13px;transform:translateX(-50%) translateY(18px) scale(.86);
+    opacity:0;transition:.45s cubic-bezier(.2,1.4,.4,1);z-index:3;
+    pointer-events:none;
+  }
+  .slot.matched .target-bottle{opacity:1;transform:translateX(-50%) translateY(0) scale(.92);}
+  .slot .lid{
+    position:absolute;inset:0;z-index:5;
+    background:
+      linear-gradient(135deg,rgba(255,238,173,.35),transparent 30%),
+      repeating-linear-gradient(90deg,#b67635 0 18px,#d59952 18px 34px,#a96731 34px 52px);
+    border-radius:8px 8px 13px 13px;
+    box-shadow:inset 0 -22px 20px rgba(82,45,22,.25),inset 0 7px 0 rgba(255,229,154,.7);
+    transform-origin:top center;
+    transition:.55s cubic-bezier(.2,1.1,.2,1);
+    display:grid;place-items:center;
+    font-size:46px;color:#fff1c1;text-shadow:3px 3px 0 #734118;
+  }
+  .slot.matched .lid{transform:rotateX(-88deg);opacity:.18;}
+  .slot.dragover:not(.matched){outline:6px dashed rgba(255,255,255,.85);outline-offset:-10px;filter:brightness(1.05);}
+  .slot.wrong{animation:shake .34s linear 1;}
+  @keyframes shake{0%,100%{transform:translateX(0) scale(var(--slotScale))}20%{transform:translateX(-9px) scale(var(--slotScale))}40%{transform:translateX(8px) scale(var(--slotScale))}60%{transform:translateX(-6px) scale(var(--slotScale))}80%{transform:translateX(5px) scale(var(--slotScale))}}
+  .tray-area{
+    position:relative;
+    width:min(1180px,100%);
+    margin:0 auto;
+    padding:18px 18px 22px;
+    border-radius:24px;
+    background:linear-gradient(180deg,#f6c078,#b96f34);
+    border:6px solid #8a4e19;
+    box-shadow:0 12px 0 #704017,0 20px 28px rgba(69,34,13,.28),inset 0 6px 0 rgba(255,236,174,.65);
+  }
+  .tray-title{font-weight:1000;font-size:19px;margin:0 0 12px;text-align:center;color:#fff6d8;text-shadow:2px 2px 0 #6e3e19;}
+  .bottle-bank{
+    min-height:128px;
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:16px 14px;
+    padding:12px;border-radius:18px;
+    background:rgba(255,248,215,.7);
+    box-shadow:inset 0 5px 18px rgba(92,48,18,.16);
+  }
+  .bottle-unit{
+    position:relative;width:66px;height:118px;flex:0 0 66px;
+    --bottle:#ff6262;--cap:#d84646;
+    cursor:grab;user-select:none;touch-action:manipulation;
+    filter:drop-shadow(0 8px 5px rgba(62,33,12,.22));
+    transition:.15s transform,.15s filter,.15s opacity;
+  }
+  .bottle-unit:active{cursor:grabbing;}
+  .bottle-unit:hover{transform:translateY(-6px) rotate(-2deg);}
+  .bottle-unit.selected{transform:translateY(-10px) scale(1.08);filter:drop-shadow(0 10px 5px rgba(62,33,12,.28)) drop-shadow(0 0 12px rgba(255,255,255,.9));}
+  .bottle-unit.used{opacity:0;transform:scale(.3);pointer-events:none;}
+  .bottle-unit .cap{
+    position:absolute;left:22px;top:0;width:23px;height:19px;border-radius:6px 6px 3px 3px;
+    background:linear-gradient(90deg,rgba(255,255,255,.55),transparent 35%),var(--cap);
+    border:2px solid rgba(70,33,8,.25);z-index:3;
+  }
+  .bottle-unit .neck{
+    position:absolute;left:20px;top:16px;width:27px;height:25px;border-radius:9px 9px 5px 5px;
+    background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 24%,transparent 35%),var(--bottle);
+    border-left:2px solid rgba(255,255,255,.35);z-index:2;
+  }
+  .bottle-unit .body{
+    position:absolute;left:8px;top:34px;width:50px;height:80px;border-radius:23px 23px 15px 15px / 28px 28px 13px 13px;
+    background:
+      radial-gradient(ellipse at 28% 25%,rgba(255,255,255,.68) 0 10%,transparent 25%),
+      linear-gradient(100deg,rgba(255,255,255,.7) 0 12%,rgba(255,255,255,.15) 15%,transparent 32%,rgba(0,0,0,.13) 88%),
+      var(--bottle);
+    border:2px solid rgba(67,33,9,.18);z-index:1;
+    box-shadow:inset -8px -8px 12px rgba(0,0,0,.13),inset 5px 4px 8px rgba(255,255,255,.22);
+  }
+  .bottle-unit .waist{
+    position:absolute;left:15px;top:67px;width:37px;height:19px;border-radius:50%;
+    background:rgba(255,255,255,.18);z-index:2;filter:blur(.2px);
+  }
+  .bottle-unit .label{
+    position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);
+    min-width:56px;padding:2px 5px;border-radius:10px;
+    font-size:12px;font-weight:1000;text-align:center;
+    background:rgba(255,255,255,.78);color:#5f3817;border:2px solid rgba(100,58,26,.35);
+  }
+  .target-bottle .label{bottom:-16px;}
+  .message{
+    width:min(880px,94%);margin:12px auto 0;padding:9px 16px;border-radius:18px;
+    background:rgba(255,255,255,.75);border:3px solid rgba(255,195,80,.72);
+    text-align:center;font-size:18px;font-weight:1000;min-height:45px;
+  }
+  .message.good{background:#eaffd6;border-color:#8ed64e;color:#3b7819;}
+  .message.bad{background:#fff1ee;border-color:#ff8c77;color:#a63f2a;}
+  .modal{
+    position:fixed;inset:0;display:none;place-items:center;z-index:100;
+    background:rgba(82,41,14,.38);backdrop-filter:blur(4px);
+  }
+  .modal.show{display:grid;}
+  .modal-card{
+    width:min(540px,90vw);padding:28px;border-radius:30px;text-align:center;
+    background:linear-gradient(180deg,#fffaf0,#ffe4a8);border:6px solid #8a4e19;
+    box-shadow:0 16px 0 #6e3f19,0 26px 44px rgba(0,0,0,.24);
+    animation:pop .35s cubic-bezier(.2,1.4,.4,1) 1;
+  }
+  @keyframes pop{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal-card h2{font-size:44px;margin:0 0 8px;color:#ff8042;text-shadow:3px 3px 0 white;}
+  .modal-card p{font-size:21px;font-weight:900;margin:8px 0 20px;}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99;}
+  .confetti i{position:absolute;width:10px;height:18px;border-radius:3px;top:-30px;animation:fall 1.8s linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+  @media(max-width:980px){
+    .topbar{align-items:flex-start;flex-direction:column;}
+    .controls{justify-content:flex-start;}
+    .shelf-grid{gap:10px;}
+    .slot{height:158px;}
+    .bottle-unit{width:58px;height:106px;flex-basis:58px;}
+    .bottle-unit .body{width:44px;height:72px;left:7px;top:31px;}
+    .bottle-unit .cap{left:19px;}
+    .bottle-unit .neck{left:17px;}
+  }
+  @media(max-width:720px){
+    .app{width:98vw;padding-top:10px;}
+    .stage{padding:18px 8px;}
+    .shelf-wrap,.tray-area{padding-left:10px;padding-right:10px;}
+    .shelf-grid{grid-template-columns:repeat(3,1fr)!important;}
+    .slot{height:150px;}
+    .controls button,.selectbox{font-size:13px;padding:9px 10px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="title-wrap">
+      <div class="logo">🥤</div>
+      <div>
+        <h1>趣味饮料瓶</h1>
+        <p class="subtitle">对对碰颜色大挑战｜不偷看，放对才会显现</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="score-card">已配对 <span class="score-num" id="scoreNum">0</span>/<span id="totalNum">10</span></div>
+      <select class="selectbox" id="countSelect" title="瓶子数量">
+        <option value="6">6个瓶子</option>
+        <option value="8">8个瓶子</option>
+        <option value="10" selected>10个瓶子</option>
+        <option value="12">12个瓶子</option>
+      </select>
+      <button id="shuffleModeBtn">每局打乱：开</button>
+      <button id="shuffleBtn">打乱重开</button>
+      <button id="soundBtn">音效：开</button>
+    </div>
+  </header>
+  <main class="stage" id="stage">
+    <div class="floating-lights"><span></span><span></span><span></span><span></span></div>
+    <div class="shelf-title">隐藏颜色格子：不预览答案，直接挑战颜色位置</div>
+    <section class="shelf-wrap">
+      <div class="shelf-grid" id="shelfGrid"></div>
+    </section>
+    <section class="tray-area">
+      <p class="tray-title">可选择瓶子区：拖拽到格子上，或先点瓶子再点格子</p>
+      <div class="bottle-bank" id="bottleBank"></div>
+    </section>
+    <div class="message" id="message">先选一个瓶子，再凭感觉放进木盒格子里吧！</div>
+  </main>
+</div>
+<div class="confetti" id="confetti"></div>
+<div class="modal" id="winModal">
+  <div class="modal-card">
+    <h2>挑战成功！</h2>
+    <p>所有颜色都配对完成啦，太厉害了！</p>
+    <button id="modalRestart">再玩一局</button>
+  </div>
+</div>
+<script>
+const colorPool = [
+  {id:'orange', name:'橙色', hex:'#ff8a24', cap:'#ef7114'},
+  {id:'cyan', name:'青色', hex:'#43d6e0', cap:'#23b7c7'},
+  {id:'pinklight', name:'浅粉', hex:'#ffbfd5', cap:'#f08aae'},
+  {id:'purple', name:'紫色', hex:'#b84fd6', cap:'#9832b7'},
+  {id:'green', name:'绿色', hex:'#73e542', cap:'#49c425'},
+  {id:'yellow', name:'黄色', hex:'#fff046', cap:'#ead12a'},
+  {id:'rose', name:'玫红', hex:'#ff4e92', cap:'#e73478'},
+  {id:'blue', name:'蓝色', hex:'#2878e8', cap:'#155fcb'},
+  {id:'lavender', name:'蓝紫', hex:'#8585d9', cap:'#6969bc'},
+  {id:'red', name:'红色', hex:'#ff5e4f', cap:'#df4438'},
+  {id:'lime', name:'青绿', hex:'#b7f044', cap:'#91ce27'},
+  {id:'brown', name:'可可', hex:'#b56f42', cap:'#965633'}
+];
+let state = {
+  count:10,
+  targets:[],
+  pieces:[],
+  matched:new Set(),
+  selectedPieceId:null,
+  score:0,
+  autoShuffle:true,
+  sound:true
+};
+const shelfGrid = document.getElementById('shelfGrid');
+const bottleBank = document.getElementById('bottleBank');
+const scoreNum = document.getElementById('scoreNum');
+const totalNum = document.getElementById('totalNum');
+const message = document.getElementById('message');
+const stage = document.getElementById('stage');
+const winModal = document.getElementById('winModal');
+const confetti = document.getElementById('confetti');
+const countSelect = document.getElementById('countSelect');
+const shuffleModeBtn = document.getElementById('shuffleModeBtn');
+const soundBtn = document.getElementById('soundBtn');
+function shuffle(arr){
+  const copy=[...arr];
+  for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}
+  return copy;
+}
+function makeBottle(color, extraClass='', id=''){
+  const label = extraClass.includes('target-bottle') ? color.name : color.name;
+  return `<div class="bottle-unit ${extraClass}" ${id?`id="${id}"`:''} style="--bottle:${color.hex};--cap:${color.cap};" draggable="${extraClass.includes('piece')}">
+    <div class="cap"></div><div class="neck"></div><div class="body"></div><div class="waist"></div><div class="label">${label}</div>
+  </div>`;
+}
+function render(){
+  scoreNum.textContent = state.score;
+  totalNum.textContent = state.count;
+  const cols = state.count <= 6 ? state.count : Math.ceil(state.count/2);
+  shelfGrid.style.setProperty('--cols', cols);
+  document.documentElement.style.setProperty('--slotScale', state.count >= 12 ? '.92' : '1');
+  shelfGrid.innerHTML = state.targets.map((color,idx)=>{
+    const matched = state.matched.has(idx);
+    return `<div class="slot ${matched?'matched':''}" data-slot="${idx}" data-target="${color.id}">
+      <div class="cell-number">${idx+1}</div>
+      ${makeBottle(color,'target-bottle')}
+      <div class="lid">?</div>
+    </div>`;
+  }).join('');
+  bottleBank.innerHTML = state.pieces.map(piece=>{
+    const color = colorPool.find(c=>c.id===piece.colorId);
+    return makeBottle(color, `piece ${piece.used?'used':''} ${state.selectedPieceId===piece.id?'selected':''}`, piece.id);
+  }).join('');
+  bindEvents();
+}
+function bindEvents(){
+  document.querySelectorAll('.piece').forEach(pieceEl=>{
+    pieceEl.addEventListener('dragstart',e=>{
+      e.dataTransfer.setData('text/plain',pieceEl.id);
+      e.dataTransfer.effectAllowed='move';
+      selectPiece(pieceEl.id,false);
+    });
+    pieceEl.addEventListener('click',()=>selectPiece(pieceEl.id,true));
+  });
+  document.querySelectorAll('.slot').forEach(slot=>{
+    slot.addEventListener('dragover',e=>{e.preventDefault();slot.classList.add('dragover');});
+    slot.addEventListener('dragleave',()=>slot.classList.remove('dragover'));
+    slot.addEventListener('drop',e=>{
+      e.preventDefault();slot.classList.remove('dragover');
+      const pieceId = e.dataTransfer.getData('text/plain');
+      tryMatch(pieceId, Number(slot.dataset.slot));
+    });
+    slot.addEventListener('click',()=>{
+      if(state.selectedPieceId) tryMatch(state.selectedPieceId, Number(slot.dataset.slot));
+      else setMessage('请先在下方选择一个瓶子哦！','bad');
+    });
+  });
+}
+function selectPiece(pieceId,announce){
+  const piece = state.pieces.find(p=>p.id===pieceId);
+  if(!piece || piece.used) return;
+  state.selectedPieceId = state.selectedPieceId===pieceId ? null : pieceId;
+  render();
+  if(announce && state.selectedPieceId){
+    const color = colorPool.find(c=>c.id===piece.colorId);
+    setMessage(`已选择：${color.name}瓶子。现在点一个木盒格子试试！`,'');
+  }
+}
+function tryMatch(pieceId, slotIndex){
+  const piece = state.pieces.find(p=>p.id===pieceId);
+  if(!piece || piece.used) return;
+  if(state.matched.has(slotIndex)){
+    setMessage('这个格子已经配对成功啦，换一个格子试试。','bad');
+    return;
+  }
+  const target = state.targets[slotIndex];
+  if(piece.colorId === target.id){
+    piece.used = true;
+    state.matched.add(slotIndex);
+    state.selectedPieceId = null;
+    state.score++;
+    render();
+    const slot = document.querySelector(`.slot[data-slot="${slotIndex}"]`);
+    slot.classList.add('matched');
+    setMessage(`正确！${target.name}瓶子出现啦！`,'good');
+    beep('good');
+    if(state.score === state.count){
+      setTimeout(()=>{showWin();},650);
+    }
+  }else{
+    const slot = document.querySelector(`.slot[data-slot="${slotIndex}"]`);
+    slot.classList.remove('wrong');
+    void slot.offsetWidth;
+    slot.classList.add('wrong');
+    setMessage('颜色不对，瓶子不会出现。再换一个格子试试！','bad');
+    beep('bad');
+    setTimeout(()=>slot.classList.remove('wrong'),380);
+  }
+}
+function setMessage(text,type){
+  message.textContent=text;
+  message.className='message' + (type?` ${type}`:'');
+}
+function newGame(forceShuffle = state.autoShuffle){
+  state.count = Number(countSelect.value);
+  const selected = colorPool.slice(0,state.count);
+  const shouldShuffle = forceShuffle || state.autoShuffle;
+  state.targets = shouldShuffle ? shuffle(selected) : [...selected];
+  state.pieces = (shouldShuffle ? shuffle(selected) : [...selected]).map((c,idx)=>({id:`piece-${idx}-${c.id}`,colorId:c.id,used:false}));
+  state.matched = new Set();
+  state.selectedPieceId = null;
+  state.score = 0;
+  winModal.classList.remove('show');
+  setMessage(shouldShuffle ? '已随机打乱隐藏格子和下方瓶子，开始新一局！' : '已按固定顺序开始新一局。','');
+  render();
+}
+function beep(type){
+  if(!state.sound) return;
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type='sine';
+    osc.frequency.value = type==='good'? 660 : 160;
+    gain.gain.setValueAtTime(.001,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.02);
+    gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);
+    osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.2);
+  }catch(e){}
+}
+function showWin(){
+  beep('good');
+  makeConfetti();
+  winModal.classList.add('show');
+}
+function makeConfetti(){
+  confetti.innerHTML='';
+  const colors=['#ff5e4f','#43d6e0','#ffcf44','#73e542','#b84fd6','#2878e8','#ff4e92'];
+  for(let i=0;i<90;i++){
+    const p=document.createElement('i');
+    p.style.left=Math.random()*100+'vw';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDelay=(Math.random()*.45)+'s';
+    p.style.transform=`rotate(${Math.random()*180}deg)`;
+    confetti.appendChild(p);
+  }
+  setTimeout(()=>confetti.innerHTML='',2200);
+}
+document.getElementById('shuffleBtn').addEventListener('click',()=>newGame(true));
+shuffleModeBtn.addEventListener('click',()=>{
+  state.autoShuffle = !state.autoShuffle;
+  shuffleModeBtn.textContent = `每局打乱：${state.autoShuffle?'开':'关'}`;
+  newGame(state.autoShuffle);
+});
+document.getElementById('modalRestart').addEventListener('click',()=>newGame());
+countSelect.addEventListener('change',()=>newGame());
+soundBtn.addEventListener('click',()=>{
+  state.sound = !state.sound;
+  soundBtn.textContent = `音效：${state.sound?'开':'关'}`;
+  setMessage(state.sound?'音效已打开。':'音效已关闭。','');
+});
+winModal.addEventListener('click',e=>{if(e.target===winModal)winModal.classList.remove('show');});
+newGame();
+</script>
+</body>
+</html>
